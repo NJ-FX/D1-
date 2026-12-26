@@ -65,23 +65,6 @@ st.markdown("""
 # 3. NAVIGATION
 # ============================================================
 
-with st.sidebar:
-
-    st.markdown("## D1")
-    st.caption("CUSTOMER INTELLIGENCE")
-    st.divider()
-
-    st.page_link("app.py", label="Dashboard", icon="📊")
-    st.page_link("pages/2_Customers.py", label="Customers", icon="👥")
-    st.page_link("pages/3_Sales_Pipeline.py", label="Sales Pipeline", icon="🎯")
-    st.page_link("pages/4_Activities.py", label="Activities", icon="📅")
-    st.page_link("pages/5_Analytics.py", label="Analytics", icon="📈")
-    st.page_link("pages/6_AI_Assistant.py", label="AI Assistant", icon="🤖")
-
-    st.divider()
-    st.caption("D1 INTERNAL MANAGEMENT")
-
-
 # ============================================================
 # 4. HEADER
 # ============================================================
