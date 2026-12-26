@@ -128,3 +128,10 @@ class Activity(Base):
         back_populates="activities",
     )
 
+date_added: Mapped[datetime] = mapped_column(
+    DateTime(timezone=True),
+    default=utc_now,
+)
+acquisition_date: Mapped[datetime | None] = mapped_column(
+    DateTime(timezone=True),
+)
