@@ -17,10 +17,30 @@ DATA_DIR.mkdir(exist_ok=True)
 
 DEFAULT_DATABASE = DATA_DIR / "d1_customer_logbook.db"
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    f"sqlite:///{DEFAULT_DATABASE.as_posix()}"
-)
+def _configured_database_url():
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        try:
+            import streamlit as st
+            database_url = st.secrets.get("DATABASE_URL")
+        except FileNotFoundError:
+            database_url = None
+
+    if database_url:
+        database_url = str(database_url).strip()
+
+        if database_url.startswith("postgres://"):
+            database_url = "postgresql+psycopg://" + database_url[len("postgres://"):]
+        elif database_url.startswith("postgresql://"):
+            database_url = "postgresql+psycopg://" + database_url[len("postgresql://"):]
+
+        return database_url
+
+    return f"sqlite:///{DEFAULT_DATABASE.as_posix()}"
+
+
+DATABASE_URL = _configured_database_url()
 
 
 # ============================================================
