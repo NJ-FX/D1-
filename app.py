@@ -36,7 +36,7 @@ analytics = st.Page(
     icon="📈",
 )
 sales_assistant = st.Page(
-    "pages/6_Settings.py",
+    "pages/6_Sales_Assistant.py",
     title="Sales Assistant",
     icon="🧭",
 )
