@@ -1,0 +1,26 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.streamlit/secrets.toml.*
+
+# Python environments and cache files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Local database files
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite-*
+data/*.sqlite3
+data/*.sqlite3-*
+
+# Logs and operating system files
+*.log
+.DS_Store
+Thumbs.db
