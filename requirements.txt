@@ -1,9 +1,7 @@
-
 streamlit
 pandas
 plotly
 sqlalchemy
 python-dotenv
 pydantic
-openai
 psycopg[binary]
