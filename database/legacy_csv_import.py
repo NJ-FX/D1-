@@ -53,6 +53,7 @@ def _parse_revenue(value, row_number):
 def import_legacy_csv_if_database_empty():
     """Import the existing dashboard CSV only when the customer table is empty."""
     if not LEGACY_CSV_PATH.is_file():
+        print("Legacy CSV import skipped: customer_logbook.csv not found")
         return 0
 
     with SessionLocal() as db:
@@ -61,6 +62,7 @@ def import_legacy_csv_if_database_empty():
         ) or 0
 
         if existing_count:
+            print(f"Legacy CSV import skipped: database already has {existing_count} customer rows")
             return 0
 
         with LEGACY_CSV_PATH.open(
@@ -125,5 +127,6 @@ def import_legacy_csv_if_database_empty():
                 imported_count += 1
 
         db.commit()
+        print(f"Legacy CSV import completed: {imported_count} customer rows imported")
         return imported_count
         
