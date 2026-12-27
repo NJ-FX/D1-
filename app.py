@@ -40,6 +40,11 @@ sales_assistant = st.Page(
     title="Sales Assistant",
     icon="🧭",
 )
+data_export = st.Page(
+    "pages/7_Data_Export.py",
+    title="Data Export",
+    icon="📥",
+)
 
 
 pg = st.navigation(
@@ -50,6 +55,7 @@ pg = st.navigation(
         activities,
         analytics,
         sales_assistant,
+        data_export,
     ],
     position="hidden",
 )
@@ -63,6 +69,7 @@ with st.sidebar:
     st.page_link(activities, label="Activities", icon="📅")
     st.page_link(analytics, label="Analytics", icon="📈")
     st.page_link(sales_assistant, label="Sales Assistant", icon="🧭")
+    st.page_link(data_export, label="Data Export", icon="📥")
 
     st.divider()
     st.markdown("### System")
