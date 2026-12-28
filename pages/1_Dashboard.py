@@ -1,5 +1,4 @@
-
-from pathlib import Path
+from services.customer_service import get_all_customers
 
 import pandas as pd
 import plotly.express as px
@@ -10,8 +9,6 @@ import streamlit as st
 # 1. APPLICATION CONFIGURATION
 # ============================================================
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_FILE = ROOT / "customer_logbook.csv"
 
 # ============================================================
 # 2. DESIGN SYSTEM
@@ -127,32 +124,25 @@ st.markdown("""
 # 3. DATA MANAGEMENT
 # ============================================================
 
-@st.cache_data
-def load_customers():
-    if not DATA_FILE.exists():
-        return pd.DataFrame()
 
-    df = pd.read_csv(DATA_FILE)
+# ============================================================
+# 3. DATA MANAGEMENT
+# ============================================================
 
-    if "date_added" in df.columns:
-        df["date_added"] = pd.to_datetime(
-            df["date_added"], errors="coerce"
-        )
+customers = get_customers()
 
-    if "acquisition_date" in df.columns:
-        df["acquisition_date"] = pd.to_datetime(
-            df["acquisition_date"], errors="coerce"
-        )
-
-    if "revenue" in df.columns:
-        df["revenue"] = pd.to_numeric(
-            df["revenue"], errors="coerce"
-        ).fillna(0)
-
-    return df
-
-
-customers = load_customers()
+customers = pd.DataFrame([
+    {
+        "customer_name": customer.customer_name,
+        "company": customer.company,
+        "status": customer.status,
+        "plan": customer.plan,
+        "revenue": customer.revenue or 0,
+        "date_added": customer.date_added,
+        "is_archived": customer.is_archived,
+    }
+    for customer in customers
+])
 
 
 # ============================================================
@@ -160,9 +150,8 @@ customers = load_customers()
 # ============================================================
 
 
-
-
-    # 5. DASHBOARD HEADER
+# ============================================================
+# 5. DASHBOARD HEADER
 # ============================================================
 
 st.markdown(
