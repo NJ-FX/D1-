@@ -1,5 +1,4 @@
-from services.customer_service import get_all_customers
-
+from services.customer_service import get_customers
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -124,11 +123,6 @@ st.markdown("""
 # 3. DATA MANAGEMENT
 # ============================================================
 
-
-# ============================================================
-# 3. DATA MANAGEMENT
-# ============================================================
-
 customers = get_customers()
 
 customers = pd.DataFrame([
@@ -143,7 +137,6 @@ customers = pd.DataFrame([
     }
     for customer in customers
 ])
-
 
 # ============================================================
 # 4. SIDEBAR
