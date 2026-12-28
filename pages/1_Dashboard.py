@@ -206,7 +206,7 @@ st.markdown(
 
 col1, col2, col3, col4 = st.columns(4)
 
-col1.metric("Total Customers", total_customers)
+col1.metric(""Total Contacts"", total_customers)
 col2.metric("Closed Clients", closed_count)
 col3.metric("Recorded Revenue", f"€{total_revenue:,.2f}")
 col4.metric("Average Client Revenue", f"€{average_revenue:,.2f}")
@@ -324,3 +324,6 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+from database.connection import init_db
+
+init_db()
