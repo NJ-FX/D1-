@@ -18,12 +18,12 @@ st.markdown(
     """
     <style>
     .stApp {
-        background-color: #0b0e13;
-        color: #e8edf5;
+        background-color: #0A0A0A;
+        color: #E8E8E8;
     }
 
     [data-testid="stSidebar"] {
-        background-color: #10151d;
+        background-color: #111111;
     }
 
     .block-container {
@@ -32,7 +32,7 @@ st.markdown(
     }
 
     .section-label {
-        color: #8492a6;
+        color: #A0A0A0;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1.5px;
