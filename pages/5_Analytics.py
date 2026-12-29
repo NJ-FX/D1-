@@ -20,12 +20,12 @@ st.markdown(
     """
     <style>
     .stApp {
-        background-color: #0b0e13;
-        color: #e8edf5;
+        background-color: #0A0A0A;
+        color: #E8E8E8;
     }
 
     [data-testid="stSidebar"] {
-        background-color: #10151d;
+        background-color: #111111;
     }
 
     .block-container {
@@ -34,7 +34,7 @@ st.markdown(
     }
 
     .section-label {
-        color: #8492a6;
+        color: #A0A0A0;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1.5px;
@@ -42,7 +42,7 @@ st.markdown(
     }
 
     .analytics-note {
-        color: #8492a6;
+        color: #A0A0A0;
         font-size: 0.9rem;
     }
     </style>
@@ -156,7 +156,7 @@ with left:
         y="Stage",
         orientation="h",
         text="Contacts",
-        color_discrete_sequence=["#5b91e5"],
+        color_discrete_sequence=["#9AC9A4"],
     )
 
     stage_chart.update_traces(
@@ -167,7 +167,7 @@ with left:
     stage_chart.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#dce3ed",
+        font_color="#E0E0E0",
         margin=dict(t=20, b=20, l=20, r=30),
         yaxis={
             "categoryorder": "array",
@@ -176,12 +176,12 @@ with left:
     )
 
     stage_chart.update_xaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
+        gridcolor="#303030",
+        zerolinecolor="#303030",
     )
     stage_chart.update_yaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
+        gridcolor="#303030",
+        zerolinecolor="#303030",
     )
 
     st.plotly_chart(
@@ -208,7 +208,7 @@ with right:
         y="Source",
         orientation="h",
         text="Contacts",
-        color_discrete_sequence=["#39a98a"],
+        color_discrete_sequence=["#9AC9A4"],
     )
 
     source_chart.update_traces(
@@ -219,18 +219,18 @@ with right:
     source_chart.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#dce3ed",
+        font_color="#E0E0E0",
         margin=dict(t=20, b=20, l=20, r=30),
         yaxis={"categoryorder": "total ascending"},
     )
 
     source_chart.update_xaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
+        gridcolor="#303030",
+        zerolinecolor="#303030",
     )
     source_chart.update_yaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
+        gridcolor="#303030",
+        zerolinecolor="#303030",
     )
 
     st.plotly_chart(
@@ -272,17 +272,17 @@ else:
     growth_chart.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#dce3ed",
+        font_color="#E0E0E0",
         margin=dict(t=20, b=20, l=20, r=20),
     )
 
     growth_chart.update_xaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
+        gridcolor="#303030",
+        zerolinecolor="#303030",
     )
     growth_chart.update_yaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
+        gridcolor="#303030",
+        zerolinecolor="#303030",
         rangemode="tozero",
     )
 
