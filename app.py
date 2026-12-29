@@ -5,45 +5,38 @@ st.set_page_config(
     page_title="D1 | Customer Logbook",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
 dashboard = st.Page(
     "pages/1_Dashboard.py",
     title="Dashboard",
-    icon="📊",
     default=True,
 )
 customers = st.Page(
     "pages/2_Customers.py",
     title="Customers",
-    icon="👥",
 )
 sales = st.Page(
     "pages/3_Sales_Pipeline.py",
     title="Sales Pipeline",
-    icon="🎯",
 )
 activities = st.Page(
     "pages/4_Activities.py",
     title="Activities",
-    icon="📅",
 )
 analytics = st.Page(
     "pages/5_Analytics.py",
     title="Analytics",
-    icon="📈",
 )
 sales_assistant = st.Page(
     "pages/6_Sales_Assistant.py",
     title="Sales Assistant",
-    icon="🧭",
 )
 data_export = st.Page(
     "pages/7_Data_Export.py",
     title="Data Export",
-    icon="📥",
 )
 
 
@@ -57,25 +50,47 @@ pg = st.navigation(
         sales_assistant,
         data_export,
     ],
-    position="hidden",
+    position="top",
 )
 
 
-with st.sidebar:
-    st.markdown("### Navigation")
-    st.page_link(dashboard, label="Dashboard", icon="📊")
-    st.page_link(customers, label="Customers", icon="👥")
-    st.page_link(sales, label="Sales Pipeline", icon="🎯")
-    st.page_link(activities, label="Activities", icon="📅")
-    st.page_link(analytics, label="Analytics", icon="📈")
-    st.page_link(sales_assistant, label="Sales Assistant", icon="🧭")
-    st.page_link(data_export, label="Data Export", icon="📥")
-
-    st.divider()
-    st.markdown("### System")
-    st.caption("D1 Customer Logbook")
-    st.caption("Development version 0.1.0")
-    st.caption("Internal sales management")
-
+st.markdown("""
+<style>
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
+    display: none;
+}
+.stApp .block-container {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+    max-width: 1500px;
+}
+.stApp h1 { font-size: 22px !important; line-height: 1.3; }
+.stApp h2 { font-size: 16px !important; line-height: 1.4; }
+.stApp h3 { font-size: 14px !important; line-height: 1.4; }
+.stApp [data-testid="stMarkdownContainer"] p,
+.stApp [data-testid="stWidgetLabel"] p { font-size: 13px; }
+.stApp [data-testid="stMetric"] {
+    background: #111111;
+    border: 1px solid #292929;
+    border-radius: 4px;
+    padding: 10px 12px;
+}
+.stApp [data-testid="stMetricLabel"] p { font-size: 11px; }
+.stApp [data-testid="stMetricValue"] { font-size: 20px; line-height: 1.3; }
+.stApp [data-testid="stMetricDelta"] { font-size: 11px; }
+.stApp [data-testid="stVerticalBlock"] { gap: 0.65rem; }
+.stApp button[kind="primary"], .stApp button[kind="secondary"] {
+    background: #111111;
+    color: #9AC9A4;
+    border: 1px solid #526B57;
+    border-radius: 4px;
+    font-size: 13px;
+}
+.stApp button[kind="primary"]:hover, .stApp button[kind="secondary"]:hover {
+    background: #202B22;
+    color: #E8E8E8;
+}
+</style>
+""", unsafe_allow_html=True)
 
 pg.run()
