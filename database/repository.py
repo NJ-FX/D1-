@@ -95,6 +95,8 @@ def add_activity(customer_id, activity_type, description):
         )
 
         db.add(activity)
+        db.flush()
+        customer.last_contacted = activity.created_at
         db.commit()
         db.refresh(activity)
 

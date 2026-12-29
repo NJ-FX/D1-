@@ -530,10 +530,7 @@ if customers:
                             description
                         )
 
-                        customer_service.update_customer(
-                            customer.id,
-                            {"last_contacted": datetime.now()}
-                        )
+                        
 
                         st.success("Interaction recorded.")
                         st.rerun()
