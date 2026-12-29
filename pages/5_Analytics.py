@@ -4,6 +4,7 @@ import streamlit as st
 
 from database.connection import init_db
 from services import customer_service
+from services.reporting import ContactSummary, contact_frame
 
 
 st.set_page_config(
@@ -58,33 +59,9 @@ st.title("Analytics")
 st.caption("Review customer acquisition, pipeline mix, revenue, and follow-ups.")
 
 
-customers = customer_service.get_customers()
-
-if not customers:
-    st.info("Add customer records to begin building analytics.")
-    st.stop()
-
-
-records = [
-    {
-        "customer_name": customer.customer_name,
-        "status": customer.status,
-        "acquisition_source": customer.acquisition_source,
-        "revenue": customer.revenue,
-        "date_added": customer.date_added,
-        "next_follow_up": customer.next_follow_up,
-    }
-    for customer in customers
-]
-
-df = pd.DataFrame(records)
-
-df["status"] = (
-    df["status"]
-    .fillna("Unknown")
-    .astype(str)
-    .str.strip()
-    .replace("", "Unknown")
+df = contact_frame(
+    customer_service.get_customers(),
+    "customer_name", "acquisition_source", "date_added", "next_follow_up",
 )
 
 df["acquisition_source"] = (
@@ -94,8 +71,6 @@ df["acquisition_source"] = (
     .str.strip()
     .replace("", "Unspecified")
 )
-
-df["revenue"] = pd.to_numeric(df["revenue"], errors="coerce").fillna(0)
 
 df["date_added"] = pd.to_datetime(
     df["date_added"],
@@ -142,25 +117,7 @@ else:
     ].copy()
 
 
-total_contacts = len(report_df)
-open_stages = ["New Lead", "Contacted", "Qualified", "Trial"]
-
-open_prospects = int(report_df["status"].isin(open_stages).sum())
-converted_customers = int(report_df["status"].eq("Customer").sum())
-
-conversion_rate = (
-    converted_customers / total_contacts * 100
-    if total_contacts
-    else 0
-)
-
-customer_revenue = float(
-    report_df.loc[
-        report_df["status"].eq("Customer"),
-        "revenue",
-    ].sum()
-)
-
+summary = ContactSummary(report_df)
 
 st.markdown(
     '<div class="section-label">PERIOD SUMMARY</div>',
@@ -169,16 +126,20 @@ st.markdown(
 
 metric1, metric2, metric3, metric4 = st.columns(4)
 
-metric1.metric("Contacts", total_contacts)
-metric2.metric("Open Prospects", open_prospects)
-metric3.metric("Customers", converted_customers)
-metric4.metric("Recorded Customer Revenue", f"€{customer_revenue:,.2f}")
+metric1.metric("Total Contacts", summary.total_contacts)
+metric2.metric("Open Prospects", summary.open_prospects)
+metric3.metric("Converted Customers", summary.converted_customers)
+metric4.metric("Recorded Customer Revenue", f"€{summary.customer_revenue:,.2f}")
 
 st.caption(
-    "Conversion rate uses each contact’s current status. "
-    "The database does not store historical stage changes."
+    f"Conversion Rate: {summary.conversion_rate:.1f}% "
+    "(converted customers / total contacts). "
+    "This uses current stages for contacts added in the selected period."
 )
 
+if df.empty:
+    st.info("Add customer records to begin building analytics.")
+    st.stop()
 
 st.divider()
 
@@ -187,31 +148,7 @@ left, right = st.columns(2)
 with left:
     st.subheader("Pipeline by Stage")
 
-    stage_order = [
-        "New Lead",
-        "Contacted",
-        "Qualified",
-        "Trial",
-        "Customer",
-        "Lost",
-    ]
-
-    extra_stages = sorted(
-        set(report_df["status"]) - set(stage_order)
-    )
-    stage_order.extend(extra_stages)
-
-    stage_counts = report_df["status"].value_counts()
-
-    stage_data = pd.DataFrame(
-        {
-            "Stage": stage_order,
-            "Contacts": [
-                int(stage_counts.get(stage, 0))
-                for stage in stage_order
-            ],
-        }
-    )
+    stage_data = summary.stage_data()
 
     stage_chart = px.bar(
         stage_data,
@@ -234,7 +171,7 @@ with left:
         margin=dict(t=20, b=20, l=20, r=30),
         yaxis={
             "categoryorder": "array",
-            "categoryarray": list(reversed(stage_order)),
+            "categoryarray": list(reversed(summary.stage_counts.index)),
         },
     )
 
@@ -249,6 +186,7 @@ with left:
 
     st.plotly_chart(
         stage_chart,
+        alt="Contacts added in the selected period by current sales stage",
         width="stretch",
         config={"displayModeBar": False},
     )

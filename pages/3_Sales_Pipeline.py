@@ -5,6 +5,9 @@ import plotly.express as px
 
 from database.connection import init_db
 from services import customer_service
+from services.reporting import (
+    FUNNEL_STAGES, STAGES, ContactSummary, contact_frame, reporting_stage,
+)
 
 
 # ============================================================
@@ -83,33 +86,7 @@ st.divider()
 
 customers = customer_service.get_customers()
 
-STAGES = [
-    "New Lead",
-    "Contacted",
-    "Qualified",
-    "Trial",
-    "Customer",
-    "Lost"
-]
-
-active_customers = [
-    customer for customer in customers
-    if customer.status != "Lost"
-]
-
-total = len(customers)
-new_leads = sum(c.status == "New Lead" for c in customers)
-contacted = sum(c.status == "Contacted" for c in customers)
-qualified = sum(c.status == "Qualified" for c in customers)
-trials = sum(c.status == "Trial" for c in customers)
-converted = sum(c.status == "Customer" for c in customers)
-lost = sum(c.status == "Lost" for c in customers)
-
-conversion_rate = (
-    converted / total * 100
-    if total > 0 else 0
-)
-
+summary = ContactSummary(contact_frame(customers))
 
 # ============================================================
 # 6. PIPELINE METRICS
@@ -122,10 +99,10 @@ st.markdown(
 
 c1, c2, c3, c4 = st.columns(4)
 
-c1.metric("Total Prospects", total)
-c2.metric("Active Opportunities", len(active_customers))
-c3.metric("Converted Customers", converted)
-c4.metric("Conversion Rate", f"{conversion_rate:.1f}%")
+c1.metric("Total Contacts", summary.total_contacts)
+c2.metric("Open Prospects", summary.open_prospects)
+c3.metric("Converted Customers", summary.converted_customers)
+c4.metric("Conversion Rate", f"{summary.conversion_rate:.1f}%")
 
 st.divider()
 
@@ -136,34 +113,17 @@ st.divider()
 
 st.subheader("Sales Funnel")
 
-stage_data = pd.DataFrame({
-    "Stage": [
-        "New Lead",
-        "Contacted",
-        "Qualified",
-        "Trial",
-        "Customer",
-        "Lost"
-    ],
-    "Customers": [
-        new_leads,
-        contacted,
-        qualified,
-        trials,
-        converted,
-        lost
-    ]
-})
+stage_data = summary.stage_data()
 
 left, right = st.columns([1.5, 1])
 
 with left:
 
     fig = px.funnel(
-        stage_data[stage_data["Stage"] != "Lost"],
-        x="Customers",
+        stage_data[stage_data["Stage"].isin(FUNNEL_STAGES)],
+        x="Contacts",
         y="Stage",
-        title="Customer Progression"
+        title="Contact Progression"
     )
 
     fig.update_layout(
@@ -175,25 +135,17 @@ with left:
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        alt="Contacts in each open stage and the Customer stage",
     )
 
 with right:
 
     st.markdown("### Stage Distribution")
 
-    for stage, count in zip(
-        stage_data["Stage"],
-        stage_data["Customers"]
-    ):
-
+    for stage, count in summary.stage_counts.items():
         st.write(f"**{stage}**")
-
-        st.progress(
-            count / total if total > 0 else 0
-        )
-
-        st.caption(f"{count} prospects")
+        st.progress(count / summary.total_contacts if summary.total_contacts else 0)
+        st.caption(f"{count} contact" if count == 1 else f"{count} contacts")
 
 st.divider()
 
@@ -209,7 +161,7 @@ col1, col2 = st.columns([2, 1])
 with col1:
 
     search = st.text_input(
-        "Search prospects",
+        "Search contacts",
         placeholder="Search by name, email or company..."
     )
 
@@ -217,29 +169,12 @@ with col2:
 
     selected_stage = st.selectbox(
         "Filter by stage",
-        ["All"] + STAGES
+        ["All", *STAGES]
     )
 
-filtered = customers
-
-if selected_stage != "All":
-
-    filtered = [
-        c for c in filtered
-        if c.status == selected_stage
-    ]
-
-if search:
-
-    term = search.lower().strip()
-
-    filtered = [
-        c for c in filtered
-        if term in c.customer_name.lower()
-        or term in (c.email or "").lower()
-        or term in (c.company or "").lower()
-    ]
-
+filtered = customer_service.filter_customers(
+    customers, status=selected_stage, search=search
+)
 
 if filtered:
 
@@ -251,7 +186,7 @@ if filtered:
             "ID": customer.id,
             "Customer": customer.customer_name,
             "Company": customer.company or "-",
-            "Stage": customer.status,
+            "Stage": reporting_stage(customer.status),
             "Subscription": customer.plan or "-",
             "Revenue": f"€{customer.revenue:,.2f}"
         })
@@ -260,13 +195,13 @@ if filtered:
 
     st.dataframe(
         df,
-        use_container_width=True,
+        alt="Contacts matching the pipeline filters and their current stages",
         hide_index=True
     )
 
 else:
 
-    st.info("No prospects match your filters.")
+    st.info("No contacts match your filters.")
 
 st.divider()
 
@@ -284,40 +219,33 @@ if customers:
         for c in customers
     }
 
+    # Refresh the stage default when the selected contact changes.
+    selected_customer = st.selectbox(
+        "Select customer",
+        list(customer_options.keys())
+    )
+    customer_id = customer_options[selected_customer]
+    current_customer = next(c for c in customers if c.id == customer_id)
+    current_stage = reporting_stage(current_customer.status)
+    stages = STAGES if current_stage in STAGES else (*STAGES, current_stage)
+
     with st.form("update_pipeline_stage"):
-
-        selected_customer = st.selectbox(
-            "Select customer",
-            list(customer_options.keys())
-        )
-
-        customer_id = customer_options[selected_customer]
-
-        current_customer = next(
-            c for c in customers
-            if c.id == customer_id
-        )
-
-        current_stage = (
-            current_customer.status
-            if current_customer.status in STAGES
-            else "New Lead"
-        )
 
         new_stage = st.selectbox(
             "New sales stage",
-            STAGES,
-            index=STAGES.index(current_stage)
+            stages,
+            index=stages.index(current_stage),
+            key=f"pipeline_stage_{customer_id}"
         )
 
         update_stage = st.form_submit_button(
             "Update Sales Stage",
-            use_container_width=True
+            width="stretch"
         )
 
         if update_stage:
 
-            if new_stage == current_customer.status:
+            if new_stage == current_stage:
 
                 st.info("The customer is already in this stage.")
 

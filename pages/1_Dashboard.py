@@ -1,5 +1,5 @@
 from services.customer_service import get_customers
-import pandas as pd
+from services.reporting import ContactSummary, contact_frame
 import plotly.express as px
 import streamlit as st
 
@@ -123,20 +123,9 @@ st.markdown("""
 # 3. DATA MANAGEMENT
 # ============================================================
 
-customers = get_customers()
-
-customers = pd.DataFrame([
-    {
-        "customer_name": customer.customer_name,
-        "company": customer.company,
-        "status": customer.status,
-        "plan": customer.plan,
-        "revenue": customer.revenue or 0,
-        "date_added": customer.date_added,
-        "is_archived": customer.is_archived,
-    }
-    for customer in customers
-])
+customers = contact_frame(
+    get_customers(), "customer_name", "company", "plan", "date_added"
+)
 
 # ============================================================
 # 4. SIDEBAR
@@ -168,52 +157,24 @@ st.divider()
 # 6. KEY PERFORMANCE INDICATORS
 # ============================================================
 
-total_customers = len(customers)
-
-if "status" in customers.columns:
-    closed_customers = customers[
-        customers["status"].astype(str).str.lower().isin(
-            ["closed client", "customer", "active client"]
-        )
-    ]
-else:
-    closed_customers = pd.DataFrame()
-
-closed_count = len(closed_customers)
-
-total_revenue = (
-    closed_customers["revenue"].sum()
-    if "revenue" in closed_customers.columns
-    else 0
-)
-
-average_revenue = (
-    total_revenue / closed_count
-    if closed_count > 0
-    else 0
-)
-
-conversion_rate = (
-    closed_count / total_customers * 100
-    if total_customers > 0
-    else 0
-)
+summary = ContactSummary(customers)
 
 st.markdown(
     '<div class="section-label">PERFORMANCE OVERVIEW</div>',
     unsafe_allow_html=True
 )
 
-col1, col2, col3, col4 = st.columns(4)
+col1, col2, col3, col4, col5 = st.columns(5)
 
-col1.metric("Total Contacts", total_customers)
-col2.metric("Closed Clients", closed_count)
-col3.metric("Recorded Revenue", f"€{total_revenue:,.2f}")
-col4.metric("Average Client Revenue", f"€{average_revenue:,.2f}")
+col1.metric("Total Contacts", summary.total_contacts)
+col2.metric("Open Prospects", summary.open_prospects)
+col3.metric("Converted Customers", summary.converted_customers)
+col4.metric("Recorded Customer Revenue", f"€{summary.customer_revenue:,.2f}")
+col5.metric("Average Customer Revenue", f"€{summary.average_revenue:,.2f}")
 
 st.caption(
-    f"Recorded conversion: {conversion_rate:.1f}% "
-    "(closed clients / all recorded contacts)."
+    f"Conversion Rate: {summary.conversion_rate:.1f}% "
+    "(converted customers / total contacts)."
 )
 
 st.divider()
@@ -227,26 +188,14 @@ left, right = st.columns([1.5, 1])
 
 with left:
 
-    st.markdown("### Customer Overview")
+    st.markdown("### Contact Overview")
 
     if not customers.empty:
 
-        display_columns = [
-            column for column in [
-                "customer_name",
-                "company",
-                "status",
-                "plan",
-                "revenue",
-                "date_added"
-            ]
-            if column in customers.columns
-        ]
-
-        display_df = customers[display_columns].copy()
-
-        display_df = display_df.rename(columns={
-            "customer_name": "Customer",
+        display_df = customers[[
+            "customer_name", "company", "status", "plan", "revenue", "date_added"
+        ]].rename(columns={
+            "customer_name": "Contact",
             "company": "Company",
             "status": "Status",
             "plan": "Subscription",
@@ -256,7 +205,7 @@ with left:
 
         st.dataframe(
             display_df,
-            use_container_width=True,
+            alt="Contacts with current stage, subscription, revenue and date added",
             hide_index=True
         )
 
@@ -267,21 +216,13 @@ with right:
 
     st.markdown("### Sales Pipeline")
 
-    if not customers.empty and "status" in customers.columns:
+    if not customers.empty:
 
-        pipeline = (
-            customers["status"]
-            .fillna("Unassigned")
-            .value_counts()
-            .reset_index()
-        )
-
-        pipeline.columns = ["Status", "Customers"]
-
+        pipeline = summary.stage_data()
         fig = px.pie(
-            pipeline,
-            names="Status",
-            values="Customers",
+            pipeline[pipeline["Contacts"] > 0],
+            names="Stage",
+            values="Contacts",
             hole=0.68,
         )
 
@@ -304,7 +245,7 @@ with right:
 
         st.plotly_chart(
             fig,
-            use_container_width=True
+            alt="Share of total contacts in each sales stage",
         )
 
     else:

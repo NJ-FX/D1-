@@ -7,6 +7,7 @@ from datetime import datetime, time
 from database.connection import init_db
 from database import repository
 from services import customer_service
+from services.reporting import ContactSummary, STAGES, contact_frame, reporting_stage
 
 
 # ============================================================
@@ -77,34 +78,21 @@ st.markdown(
 st.title("Customers")
 st.caption("Manage prospects, clients and customer relationships.")
 
-customers = customer_service.get_customers()
+all_customers = customer_service.get_customers(include_archived=True)
 
 
 # ============================================================
 # 5. METRICS
 # ============================================================
 
-total = len(customers)
-
-active = sum(
-    1 for c in customers
-    if c.status.lower() in ["customer", "active client", "closed client"]
-)
-
-leads = sum(
-    1 for c in customers
-    if c.status.lower() in ["new lead", "contacted", "qualified"]
-)
-
-archived = len(
-    customer_service.get_customers(include_archived=True)
-) - total
+summary = ContactSummary(contact_frame(all_customers))
+archived = len(all_customers) - summary.total_contacts
 
 c1, c2, c3, c4 = st.columns(4)
 
-c1.metric("Total Contacts", total)
-c2.metric("Active Clients", active)
-c3.metric("Open Prospects", leads)
+c1.metric("Total Contacts", summary.total_contacts)
+c2.metric("Open Prospects", summary.open_prospects)
+c3.metric("Converted Customers", summary.converted_customers)
 c4.metric("Archived", archived)
 
 st.divider()
@@ -133,14 +121,7 @@ with st.expander("＋ Register New Customer", expanded=False):
 
             status = st.selectbox(
                 "Customer Status",
-                [
-                    "New Lead",
-                    "Contacted",
-                    "Qualified",
-                    "Trial",
-                    "Customer",
-                    "Lost"
-                ]
+                STAGES
             )
 
             source = st.selectbox(
@@ -236,15 +217,7 @@ with col2:
 
     selected_status = st.selectbox(
         "Filter by status",
-        [
-            "All",
-            "New Lead",
-            "Contacted",
-            "Qualified",
-            "Trial",
-            "Customer",
-            "Lost"
-        ]
+        ["All", *STAGES]
     )
 
 with col3:
@@ -252,9 +225,9 @@ with col3:
     show_archived = st.checkbox("Show archived")
 
 
-customers = customer_service.get_customers(
-    include_archived=show_archived
-)
+customers = [
+    c for c in all_customers if show_archived or not c.is_archived
+]
 
 filtered = customer_service.filter_customers(
     customers,
@@ -278,7 +251,7 @@ if filtered:
             "Customer": customer.customer_name,
             "Company": customer.company or "-",
             "Email": customer.email or "-",
-            "Status": customer.status,
+            "Status": reporting_stage(customer.status),
             "Plan": customer.plan or "-",
             "Revenue": f"€{customer.revenue:,.2f}",
         })
@@ -287,7 +260,7 @@ if filtered:
 
     st.dataframe(
         df,
-        use_container_width=True,
+        alt="Contacts matching the directory filters and their current stages",
         hide_index=True
     )
 
@@ -332,7 +305,7 @@ if customers:
             st.write("**Company:**", customer.company or "-")
             st.write("**Email:**", customer.email or "-")
             st.write("**Phone:**", customer.phone or "-")
-            st.write("**Status:**", customer.status)
+            st.write("**Status:**", reporting_stage(customer.status))
             st.write("**Source:**", customer.acquisition_source or "-")
 
         with col2:
@@ -372,20 +345,8 @@ if customers:
                     value=customer.company or ""
                 )
 
-                statuses = [
-                    "New Lead",
-                    "Contacted",
-                    "Qualified",
-                    "Trial",
-                    "Customer",
-                    "Lost"
-                ]
-
-                current_status = (
-                    customer.status
-                    if customer.status in statuses
-                    else "New Lead"
-                )
+                current_status = reporting_stage(customer.status)
+                statuses = STAGES if current_status in STAGES else (*STAGES, current_status)
 
                 edit_status = st.selectbox(
                     "Status",
@@ -429,21 +390,22 @@ if customers:
 
                     try:
 
-                        success = customer_service.update_customer(
-                            customer.id,
-                            {
-                                "customer_name": edit_name,
-                                "email": edit_email,
-                                "phone": edit_phone,
-                                "company": edit_company,
-                                "status": edit_status,
-                                "acquisition_source": edit_source,
-                                "plan": edit_plan,
-                                "trading_markets": edit_markets,
-                                "revenue": edit_revenue,
-                                "notes": edit_notes,
-                            }
-                        )
+                        updates = {
+                            "customer_name": edit_name,
+                            "email": edit_email,
+                            "phone": edit_phone,
+                            "company": edit_company,
+                            "acquisition_source": edit_source,
+                            "plan": edit_plan,
+                            "trading_markets": edit_markets,
+                            "revenue": edit_revenue,
+                            "notes": edit_notes,
+                        }
+                        # Preserve the stored spelling unless the stage changes.
+                        if edit_status != current_status:
+                            updates["status"] = edit_status
+
+                        success = customer_service.update_customer(customer.id, updates)
 
                         if success:
 

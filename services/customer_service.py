@@ -1,5 +1,6 @@
 
 from database import repository
+from services.reporting import reporting_stage
 
 
 def validate_customer(data):
@@ -111,7 +112,7 @@ def filter_customers(customers, status=None, search=None):
 
     if status and status != "All":
         results = [
-            c for c in results if c.status == status
+            c for c in results if reporting_stage(c.status) == status
         ]
 
     if search:
