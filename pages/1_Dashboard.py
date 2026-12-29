@@ -22,17 +22,17 @@ st.markdown("""
     }
 
     .stApp {
-        background-color: #0b0e13;
-        color: #e8edf5;
+        background-color: #0A0A0A;
+        color: #E8E8E8;
     }
 
     [data-testid="stSidebar"] {
-        background-color: #10151d;
-        border-right: 1px solid #222b38;
+        background-color: #111111;
+        border-right: 1px solid #292929;
     }
 
     [data-testid="stSidebar"] * {
-        color: #dce3ed;
+        color: #E0E0E0;
     }
 
     .block-container {
@@ -42,7 +42,7 @@ st.markdown("""
     }
 
     h1, h2, h3 {
-        color: #f1f5fb !important;
+        color: #F1F1F1 !important;
         font-weight: 700 !important;
     }
 
@@ -54,14 +54,14 @@ st.markdown("""
     }
 
     .d1-subtitle {
-        color: #8592a5;
+        color: #A0A0A0;
         font-size: 12px;
         letter-spacing: 2px;
         margin-top: -5px;
     }
 
     .section-label {
-        color: #8492a6;
+        color: #A0A0A0;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1.5px;
@@ -70,18 +70,18 @@ st.markdown("""
     }
 
     div[data-testid="stMetric"] {
-        background: #121923;
-        border: 1px solid #263243;
-        border-radius: 12px;
+        background: #151515;
+        border: 1px solid #303030;
+        border-radius: 6px;
         padding: 18px;
     }
 
     div[data-testid="stMetricLabel"] {
-        color: #94a3b8;
+        color: #A0A0A0;
     }
 
     div[data-testid="stMetricValue"] {
-        color: #f1f5fb;
+        color: #F1F1F1;
         font-weight: 700;
     }
 
@@ -90,20 +90,20 @@ st.markdown("""
     }
 
     .dashboard-card {
-        background: #121923;
-        border: 1px solid #263243;
-        border-radius: 12px;
+        background: #151515;
+        border: 1px solid #303030;
+        border-radius: 6px;
         padding: 20px;
         margin-bottom: 15px;
     }
 
     .status-text {
-        color: #94a3b8;
+        color: #A0A0A0;
         font-size: 13px;
     }
 
     div[data-testid="stDataFrame"] {
-        border: 1px solid #263243;
+        border: 1px solid #303030;
         border-radius: 10px;
     }
 
@@ -113,7 +113,7 @@ st.markdown("""
     }
 
     hr {
-        border-color: #263243;
+        border-color: #303030;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -229,7 +229,7 @@ with right:
         fig.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font_color="#dce3ed",
+            font_color="#E0E0E0",
             margin=dict(t=15, b=15, l=15, r=15),
             legend=dict(
                 orientation="h",
