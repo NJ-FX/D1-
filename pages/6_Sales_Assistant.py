@@ -7,47 +7,12 @@ from services import customer_service, sales_assistant_service
 
 st.set_page_config(
     page_title="Sales Assistant | D1",
-    page_icon="🧭",
+    page_icon=":material/assistant_direction:",
     layout="wide",
 )
 
 init_db()
 
-
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background-color: #0b0e13;
-        color: #e8edf5;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #10151d;
-    }
-
-    .block-container {
-        max-width: 1500px;
-        padding-top: 2rem;
-    }
-
-    .section-label {
-        color: #8492a6;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-st.markdown(
-    '<div class="section-label">D1 / CLIENT MANAGEMENT</div>',
-    unsafe_allow_html=True,
-)
 st.title("Sales Assistant")
 st.caption(
     "A rules-based view of follow-ups, next steps, and outreach templates."
@@ -81,10 +46,7 @@ attention_count = sum(
 on_track_count = sum(row["priority"] == "On track" for row in queue)
 
 
-st.markdown(
-    '<div class="section-label">FOLLOW-UP OVERVIEW</div>',
-    unsafe_allow_html=True,
-)
+st.caption("FOLLOW-UP OVERVIEW")
 
 metric1, metric2, metric3, metric4 = st.columns(4)
 metric1.metric("Overdue", urgent_count)

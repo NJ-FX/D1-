@@ -16,63 +16,11 @@ from services.reporting import (
 
 st.set_page_config(
     page_title="Sales Pipeline | D1",
-    page_icon="🎯",
+    page_icon=":material/filter_alt:",
     layout="wide"
 )
 
 init_db()
-
-
-# ============================================================
-# 2. DESIGN
-# ============================================================
-
-st.markdown("""
-<style>
-.stApp {
-    background-color: #0b0e13;
-    color: #e8edf5;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #10151d;
-}
-
-.block-container {
-    max-width: 1500px;
-    padding-top: 2rem;
-}
-
-.pipeline-card {
-    background: #121923;
-    border: 1px solid #263243;
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 12px;
-}
-
-.section-label {
-    color: #8492a6;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-# ============================================================
-# 3. NAVIGATION
-# ============================================================
-
-# 4. HEADER
-# ============================================================
-
-st.markdown(
-    '<div class="section-label">D1 / SALES MANAGEMENT</div>',
-    unsafe_allow_html=True
-)
 
 st.title("Sales Pipeline")
 st.caption("Monitor prospects and manage customer acquisition.")
@@ -92,10 +40,7 @@ summary = ContactSummary(contact_frame(customers))
 # 6. PIPELINE METRICS
 # ============================================================
 
-st.markdown(
-    '<div class="section-label">PIPELINE PERFORMANCE</div>',
-    unsafe_allow_html=True
-)
+st.caption("PIPELINE PERFORMANCE")
 
 c1, c2, c3, c4 = st.columns(4)
 
@@ -123,13 +68,13 @@ with left:
         stage_data[stage_data["Stage"].isin(FUNNEL_STAGES)],
         x="Contacts",
         y="Stage",
+        color_discrete_sequence=st.get_option("theme.chartCategoricalColors"),
         title="Contact Progression"
     )
 
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#dce3ed",
         margin=dict(t=40, b=20, l=20, r=20)
     )
 

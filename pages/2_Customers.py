@@ -5,104 +5,36 @@ import pandas as pd
 from datetime import datetime, time
 
 from database.connection import init_db
-from database import repository
 from services import customer_service
 from services.reporting import ContactSummary, STAGES, contact_frame, reporting_stage
 
 
 # ============================================================
-# 1. PAGE CONFIGURATION
+# PAGE CONFIGURATION
 # ============================================================
 
 st.set_page_config(
     page_title="Customers | D1",
-    page_icon="👥",
+    page_icon=":material/group:",
     layout="wide"
 )
 
 init_db()
 
 
-# ============================================================
-# 2. DESIGN
-# ============================================================
-
-st.markdown("""
-<style>
-.stApp {
-    background-color: #0b0e13;
-    color: #e8edf5;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #10151d;
-}
-
-.block-container {
-    max-width: 1500px;
-    padding-top: 2rem;
-}
-
-.customer-card {
-    background: #121923;
-    border: 1px solid #263243;
-    border-radius: 12px;
-    padding: 18px;
-}
-
-.section-label {
-    color: #8492a6;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
-# ============================================================
-# 3. NAVIGATION
-# ============================================================
-
-# ============================================================
-# 4. HEADER
-# ============================================================
-
-st.markdown(
-    '<div class="section-label">D1 / CLIENT MANAGEMENT</div>',
-    unsafe_allow_html=True
-)
-
-st.title("Customers")
-st.caption("Manage prospects, clients and customer relationships.")
+st.title("Customers", anchor=False)
+notice = st.session_state.pop("customer_notice", None)
+if notice:
+    st.success(notice)
 
 all_customers = customer_service.get_customers(include_archived=True)
 
 
-# ============================================================
-# 5. METRICS
-# ============================================================
-
-summary = ContactSummary(contact_frame(all_customers))
-archived = len(all_customers) - summary.total_contacts
-
-c1, c2, c3, c4 = st.columns(4)
-
-c1.metric("Total Contacts", summary.total_contacts)
-c2.metric("Open Prospects", summary.open_prospects)
-c3.metric("Converted Customers", summary.converted_customers)
-c4.metric("Archived", archived)
-
-st.divider()
-
-
-# ============================================================
-# 6. CUSTOMER REGISTRATION
-# ============================================================
-
-with st.expander("＋ Register New Customer", expanded=False):
+with st.expander(
+    "Register new customer",
+    icon=":material/person_add:",
+    expanded=st.session_state.pop("open_registration", False) or not all_customers,
+):
 
     with st.form("new_customer_form"):
 
@@ -162,7 +94,7 @@ with st.expander("＋ Register New Customer", expanded=False):
 
         submitted = st.form_submit_button(
             "Register Customer",
-            use_container_width=True
+            width="stretch"
         )
 
         if submitted:
@@ -187,10 +119,8 @@ with st.expander("＋ Register New Customer", expanded=False):
                         "notes": notes,
                     })
 
-                    st.success(
-                        f"Customer registered successfully. ID: {customer_id}"
-                    )
-
+                    st.session_state.open_customer_id = customer_id
+                    st.session_state.customer_notice = "Customer registered."
                     st.rerun()
 
                 except ValueError as error:
@@ -199,119 +129,138 @@ with st.expander("＋ Register New Customer", expanded=False):
 
 
 # ============================================================
-# 7. SEARCH AND FILTER
+# SEARCH AND FILTER
 # ============================================================
 
-st.subheader("Customer Directory")
+requested_id = st.session_state.pop("open_customer_id", None)
+if requested_id is not None:
+    st.session_state.directory_search = ""
+    st.session_state.directory_stage = "All"
+    st.session_state.directory_archived = False
 
-col1, col2, col3 = st.columns([2, 1, 1])
-
-with col1:
-
-    search = st.text_input(
-        "Search customers",
-        placeholder="Search name, email or company..."
+with st.expander("Customer directory", icon=":material/search:"):
+    col1, col2, col3 = st.columns([2, 1, 1], vertical_alignment="bottom")
+    search = col1.text_input(
+        "Search customers", placeholder="Name, email or company", key="directory_search"
     )
-
-with col2:
-
-    selected_status = st.selectbox(
-        "Filter by status",
-        ["All", *STAGES]
+    selected_status = col2.selectbox(
+        "Filter by status", ["All", *STAGES], key="directory_stage"
     )
-
-with col3:
-
-    show_archived = st.checkbox("Show archived")
-
-
-customers = [
-    c for c in all_customers if show_archived or not c.is_archived
-]
-
-filtered = customer_service.filter_customers(
-    customers,
-    status=selected_status,
-    search=search
-)
+    show_archived = col3.checkbox("Show archived", key="directory_archived")
+    customers = [c for c in all_customers if show_archived or not c.is_archived]
+    filtered = customer_service.filter_customers(
+        customers, status=selected_status, search=search
+    )
+    if filtered:
+        table = pd.DataFrame([
+            {
+                "ID": c.id,
+                "Customer": c.customer_name,
+                "Company": c.company or "-",
+                "Email": c.email or "-",
+                "Status": reporting_stage(c.status),
+                "Plan": c.plan or "-",
+                "Revenue": f"€{c.revenue:,.2f}",
+                "Next follow-up": c.next_follow_up,
+                "Archived": c.is_archived,
+            }
+            for c in filtered
+        ])
+        st.dataframe(
+            table, hide_index=True,
+            alt="Contacts matching the directory filters and their next follow-up dates",
+        )
+    else:
+        st.caption("No contacts match your search.")
 
 
 # ============================================================
-# 8. CUSTOMER TABLE
+# INDIVIDUAL CUSTOMER PROFILE
 # ============================================================
 
 if filtered:
-
-    table_data = []
-
-    for customer in filtered:
-
-        table_data.append({
-            "ID": customer.id,
-            "Customer": customer.customer_name,
-            "Company": customer.company or "-",
-            "Email": customer.email or "-",
-            "Status": reporting_stage(customer.status),
-            "Plan": customer.plan or "-",
-            "Revenue": f"€{customer.revenue:,.2f}",
-        })
-
-    df = pd.DataFrame(table_data)
-
-    st.dataframe(
-        df,
-        alt="Contacts matching the directory filters and their current stages",
-        hide_index=True
-    )
-
-else:
-
-    st.info("No customers match your search.")
-
-
-# ============================================================
-# 9. INDIVIDUAL CUSTOMER PROFILE
-# ============================================================
-
-st.divider()
-
-st.subheader("Customer Profile")
-
-if customers:
-
-    customer_options = {
-        f"{c.customer_name} (ID: {c.id})": c.id
-        for c in customers
-    }
+    customer_options = {f"{c.customer_name} (ID: {c.id})": c.id for c in filtered}
+    if requested_id is not None:
+        match = next(
+            (label for label, cid in customer_options.items() if cid == requested_id), None
+        )
+        if match is None:
+            st.warning("The requested customer is no longer available.")
+            st.stop()
+        st.session_state.profile_selection = match
 
     selected_customer = st.selectbox(
-        "Select customer",
-        list(customer_options.keys())
+        "Select customer", list(customer_options), key="profile_selection", label_visibility="collapsed"
     )
-
     customer_id = customer_options[selected_customer]
-
     customer = customer_service.get_customer(customer_id)
 
     if customer:
+        details, actions = st.columns([1, 1.25])
+        with details.card("Customer profile", icon=":material/person:", elevated=True, border=True):
+            st.subheader(customer.customer_name, anchor=False)
+            with st.container(horizontal=True):
+                st.badge(reporting_stage(customer.status), color="green")
+                if customer.is_archived:
+                    st.badge("Archived", color="gray")
+                st.caption(customer.company or f"ID {customer.id}")
+            st.text(customer.email or "No email recorded")
+            st.text(customer.phone or "No phone recorded")
+            st.divider(gap="xsmall")
+            with st.container(gap=None):
+                st.caption("Last contact")
+                st.text(customer.last_contacted.strftime("%d %b %Y, %H:%M")
+                        if customer.last_contacted else "No contact date recorded")
+            with st.container(gap=None):
+                st.caption("Next follow-up")
+                st.text(customer.next_follow_up.strftime("%d %b %Y, %H:%M")
+                        if customer.next_follow_up else "Not scheduled")
 
-        col1, col2 = st.columns([1, 1])
+        with actions.card("Quick actions", elevated=True, border=True):
+            record, schedule = st.tabs([
+                ":material/call: Log interaction", ":material/event: Schedule follow-up"
+            ])
+            with record, st.form(f"activity_{customer.id}", border=False, clear_on_submit=True):
+                interaction_type = st.selectbox(
+                    "Interaction Type", ["Call", "Email", "Meeting", "Message", "Other"]
+                )
+                description = st.text_area(
+                    "Description", height=80, placeholder="What happened? What did you agree to?"
+                )
+                if st.form_submit_button("Save Interaction", icon=":material/check:"):
+                    try:
+                        activity_id = customer_service.record_interaction(
+                            customer.id, interaction_type, description
+                        )
+                        if activity_id:
+                            st.session_state.customer_notice = "Interaction recorded."
+                            st.rerun()
+                        else:
+                            st.error("Could not save this interaction.")
+                    except ValueError as error:
+                        st.error(str(error))
 
-        with col1:
+            with schedule, st.form(f"followup_{customer.id}", border=False):
+                next_date = customer.next_follow_up
+                followup_date = st.date_input(
+                    "Follow-up Date", value=next_date.date() if next_date else "today"
+                )
+                followup_time = st.time_input(
+                    "Follow-up Time", value=next_date.time() if next_date else time(10, 0)
+                )
+                if st.form_submit_button("Save Follow-up", icon=":material/check:"):
+                    when = datetime.combine(followup_date, followup_time)
+                    try:
+                        if customer_service.update_customer(customer.id, {"next_follow_up": when}):
+                            st.session_state.customer_notice = f"Follow-up set for {when:%d %b %Y, %H:%M}."
+                            st.rerun()
+                        else:
+                            st.error("Could not schedule this follow-up.")
+                    except ValueError as error:
+                        st.error(str(error))
 
-            st.markdown("### Customer Details")
-
-            st.write("**Name:**", customer.customer_name)
-            st.write("**Company:**", customer.company or "-")
-            st.write("**Email:**", customer.email or "-")
-            st.write("**Phone:**", customer.phone or "-")
-            st.write("**Status:**", reporting_stage(customer.status))
+        with st.expander("Commercial information and notes", icon=":material/description:"):
             st.write("**Source:**", customer.acquisition_source or "-")
-
-        with col2:
-
-            st.markdown("### Commercial Information")
-
             st.write("**Subscription:**", customer.plan or "-")
             st.write("**Markets:**", customer.trading_markets or "-")
             st.write("**Revenue:**", f"€{customer.revenue:,.2f}")
@@ -383,7 +332,7 @@ if customers:
 
                 save_changes = st.form_submit_button(
                     "Save Changes",
-                    use_container_width=True
+                    width="stretch"
                 )
 
                 if save_changes:
@@ -409,7 +358,7 @@ if customers:
 
                         if success:
 
-                            st.success("Customer updated successfully.")
+                            st.session_state.customer_notice = "Customer updated."
                             st.rerun()
 
                         else:
@@ -420,86 +369,7 @@ if customers:
 
                         st.error(str(error))
 
-        # ----------------------------------------------------
-        # FOLLOW-UP SCHEDULING
-        # ----------------------------------------------------
-
-        with st.expander("Schedule Follow-up"):
-
-            with st.form(f"followup_{customer.id}"):
-
-                followup_date = st.date_input(
-                    "Follow-up Date"
-                )
-
-                followup_time = st.time_input(
-                    "Follow-up Time",
-                    value=time(10, 0)
-                )
-
-                save_followup = st.form_submit_button(
-                    "Save Follow-up"
-                )
-
-                if save_followup:
-
-                    followup_datetime = datetime.combine(
-                        followup_date,
-                        followup_time
-                    )
-
-                    success = customer_service.update_customer(
-                        customer.id,
-                        {"next_follow_up": followup_datetime}
-                    )
-
-                    if success:
-
-                        st.success("Follow-up scheduled.")
-                        st.rerun()
-
-        # ----------------------------------------------------
-        # INTERACTION HISTORY
-        # ----------------------------------------------------
-
-        st.markdown("### Interaction History")
-
-        with st.expander("＋ Record Interaction"):
-
-            with st.form(f"activity_{customer.id}"):
-
-                interaction_type = st.selectbox(
-                    "Interaction Type",
-                    ["Call", "Email", "Meeting", "Message", "Other"]
-                )
-
-                description = st.text_area(
-                    "Description",
-                    placeholder="What happened during this interaction?"
-                )
-
-                save_activity = st.form_submit_button(
-                    "Save Interaction"
-                )
-
-                if save_activity:
-
-                    try:
-
-                        customer_service.record_interaction(
-                            customer.id,
-                            interaction_type,
-                            description
-                        )
-
-                        
-
-                        st.success("Interaction recorded.")
-                        st.rerun()
-
-                    except ValueError as error:
-
-                        st.error(str(error))
+        st.subheader("Interaction history", anchor=False)
 
         activities = customer_service.get_interaction_history(
             customer.id
@@ -536,7 +406,7 @@ if customers:
 
                     customer_service.archive_customer(customer.id)
 
-                    st.success("Customer archived.")
+                    st.session_state.customer_notice = "Customer archived."
                     st.rerun()
 
             else:
@@ -551,9 +421,21 @@ if customers:
                         {"is_archived": False}
                     )
 
-                    st.success("Customer restored.")
+                    st.session_state.customer_notice = "Customer restored."
                     st.rerun()
 
+elif all_customers:
+    st.info("Open the customer directory to adjust your filters or show archived contacts.")
 else:
-
     st.info("Register your first customer to get started.")
+
+
+st.subheader("Contact totals", anchor=False)
+summary = ContactSummary(contact_frame(all_customers))
+archived = len(all_customers) - summary.total_contacts
+
+with st.grid(4, min_column_width=160):
+    st.metric("Total Contacts", summary.total_contacts)
+    st.metric("Open Prospects", summary.open_prospects)
+    st.metric("Converted Customers", summary.converted_customers)
+    st.metric("Archived", archived)

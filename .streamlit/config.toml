@@ -1,0 +1,49 @@
+[theme]
+base = "dark"
+backgroundColor = "#0a0a0a"
+secondaryBackgroundColor = "#121212"
+textColor = "#f5f5f5"
+primaryColor = "#9ac9a4"
+linkColor = "#9ac9a4"
+borderColor = "#454545"
+baseRadius = "4px"
+buttonRadius = "6px"
+paddingTop = "1rem"
+paddingBottom = "2rem"
+font = "Arial, Helvetica, sans-serif"
+headingFontSizes = ["36px", "24px", "20px", "16px", "14px", "12px"]
+headingFontWeights = [700, 700, 600, 600, 600, 500]
+metricValueFontSize = "2rem"
+metricValueFontWeight = 600
+dataframeHeaderBackgroundColor = "#191919"
+dataframeHeaderTextColor = "#f5f5f5"
+dataframeBorderColor = "#454545"
+
+# The terminal uses sage for selection and muted neutrals for context.
+greenColor = "#9ac9a4"
+greenBackgroundColor = "#182a20"
+greenTextColor = "#9ac9a4"
+grayBackgroundColor = "#191919"
+grayTextColor = "#cccccc"
+blueColor = "#a8c8d6"
+blueBackgroundColor = "#171b1c"
+blueTextColor = "#cad9dc"
+redColor = "#db968c"
+redBackgroundColor = "#2a1917"
+redTextColor = "#f2aba0"
+orangeColor = "#cfac82"
+orangeBackgroundColor = "#272119"
+orangeTextColor = "#e7c499"
+chartCategoricalColors = ["#9ac9a4", "#d9d9d9", "#829c94", "#cfb995", "#a4afb9", "#da9289", "#898989"]
+
+[theme.sidebar]
+headingFontSizes = ["36px", "24px", "20px", "16px", "14px", "12px"]
+backgroundColor = "#0a0a0a"
+secondaryBackgroundColor = "#191919"
+textColor = "#f5f5f5"
+linkColor = "#9ac9a4"
+borderColor = "#454545"
+primaryColor = "#9ac9a4"
+codeBackgroundColor = "#121212"
+codeTextColor = "#f5f5f5"
+paddingTop = "1rem"

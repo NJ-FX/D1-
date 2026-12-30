@@ -9,52 +9,12 @@ from services.reporting import ContactSummary, contact_frame
 
 st.set_page_config(
     page_title="Analytics | D1",
-    page_icon="📈",
+    page_icon=":material/monitoring:",
     layout="wide",
 )
 
 init_db()
 
-
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background-color: #0b0e13;
-        color: #e8edf5;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #10151d;
-    }
-
-    .block-container {
-        max-width: 1500px;
-        padding-top: 2rem;
-    }
-
-    .section-label {
-        color: #8492a6;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-    }
-
-    .analytics-note {
-        color: #8492a6;
-        font-size: 0.9rem;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-st.markdown(
-    '<div class="section-label">D1 / SALES INTELLIGENCE</div>',
-    unsafe_allow_html=True,
-)
 st.title("Analytics")
 st.caption("Review customer acquisition, pipeline mix, revenue, and follow-ups.")
 
@@ -119,10 +79,7 @@ else:
 
 summary = ContactSummary(report_df)
 
-st.markdown(
-    '<div class="section-label">PERIOD SUMMARY</div>',
-    unsafe_allow_html=True,
-)
+st.caption("PERIOD SUMMARY")
 
 metric1, metric2, metric3, metric4 = st.columns(4)
 
@@ -156,7 +113,7 @@ with left:
         y="Stage",
         orientation="h",
         text="Contacts",
-        color_discrete_sequence=["#5b91e5"],
+        color_discrete_sequence=st.get_option("theme.chartCategoricalColors"),
     )
 
     stage_chart.update_traces(
@@ -167,21 +124,11 @@ with left:
     stage_chart.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#dce3ed",
         margin=dict(t=20, b=20, l=20, r=30),
         yaxis={
             "categoryorder": "array",
             "categoryarray": list(reversed(summary.stage_counts.index)),
         },
-    )
-
-    stage_chart.update_xaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
-    )
-    stage_chart.update_yaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
     )
 
     st.plotly_chart(
@@ -208,7 +155,7 @@ with right:
         y="Source",
         orientation="h",
         text="Contacts",
-        color_discrete_sequence=["#39a98a"],
+        color_discrete_sequence=st.get_option("theme.chartCategoricalColors"),
     )
 
     source_chart.update_traces(
@@ -219,22 +166,13 @@ with right:
     source_chart.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#dce3ed",
         margin=dict(t=20, b=20, l=20, r=30),
         yaxis={"categoryorder": "total ascending"},
     )
 
-    source_chart.update_xaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
-    )
-    source_chart.update_yaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
-    )
-
     st.plotly_chart(
         source_chart,
+        alt="Contacts by acquisition source for the selected period",
         width="stretch",
         config={"displayModeBar": False},
     )
@@ -266,28 +204,20 @@ else:
         x="Month",
         y="Contacts Added",
         markers=True,
-        color_discrete_sequence=["#e5a84b"],
+        color_discrete_sequence=st.get_option("theme.chartCategoricalColors"),
     )
 
     growth_chart.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#dce3ed",
         margin=dict(t=20, b=20, l=20, r=20),
     )
 
-    growth_chart.update_xaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
-    )
-    growth_chart.update_yaxes(
-        gridcolor="#263243",
-        zerolinecolor="#263243",
-        rangemode="tozero",
-    )
+    growth_chart.update_yaxes(rangemode="tozero")
 
     st.plotly_chart(
         growth_chart,
+        alt="Monthly contacts added during the selected period",
         width="stretch",
         config={"displayModeBar": False},
     )

@@ -3,7 +3,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="D1 | Customer Logbook",
-    page_icon="📊",
+    page_icon=":material/dashboard:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -12,38 +12,38 @@ st.set_page_config(
 dashboard = st.Page(
     "pages/1_Dashboard.py",
     title="Dashboard",
-    icon="📊",
+    icon=":material/dashboard:",
     default=True,
 )
 customers = st.Page(
     "pages/2_Customers.py",
     title="Customers",
-    icon="👥",
+    icon=":material/group:",
 )
 sales = st.Page(
     "pages/3_Sales_Pipeline.py",
     title="Sales Pipeline",
-    icon="🎯",
+    icon=":material/filter_alt:",
 )
 activities = st.Page(
     "pages/4_Activities.py",
     title="Activities",
-    icon="📅",
+    icon=":material/history:",
 )
 analytics = st.Page(
     "pages/5_Analytics.py",
     title="Analytics",
-    icon="📈",
+    icon=":material/monitoring:",
 )
 sales_assistant = st.Page(
     "pages/6_Sales_Assistant.py",
     title="Sales Assistant",
-    icon="🧭",
+    icon=":material/assistant_direction:",
 )
 data_export = st.Page(
     "pages/7_Data_Export.py",
     title="Data Export",
-    icon="📥",
+    icon=":material/download:",
 )
 
 
@@ -62,20 +62,18 @@ pg = st.navigation(
 
 
 with st.sidebar:
-    st.markdown("### Navigation")
-    st.page_link(dashboard, label="Dashboard", icon="📊")
-    st.page_link(customers, label="Customers", icon="👥")
-    st.page_link(sales, label="Sales Pipeline", icon="🎯")
-    st.page_link(activities, label="Activities", icon="📅")
-    st.page_link(analytics, label="Analytics", icon="📈")
-    st.page_link(sales_assistant, label="Sales Assistant", icon="🧭")
-    st.page_link(data_export, label="Data Export", icon="📥")
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.title("D1", width="content", anchor=False)
+        st.caption("**D A R K L I Q U I D I T Y**")
+    st.divider(gap="small")
+    st.caption(":green[CUSTOMER LOGBOOK]")
+    for page in (dashboard, customers, sales, activities):
+        st.page_link(page, width="stretch")
 
-    st.divider()
-    st.markdown("### System")
-    st.caption("D1 Customer Logbook")
-    st.caption("Development version 0.1.0")
-    st.caption("Internal sales management")
+    st.space("small")
+    st.caption("TOOLS")
+    for page in (analytics, sales_assistant, data_export):
+        st.page_link(page, width="stretch")
 
 
 pg.run()

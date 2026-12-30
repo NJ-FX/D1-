@@ -385,7 +385,7 @@ if uploaded_backup is not None:
 
             if st.button(
                 "Replace current records with this backup",
-                type="primary",
+                icon=":material/warning:",
                 disabled=confirmation.strip() != "RESTORE",
             ):
                 try:

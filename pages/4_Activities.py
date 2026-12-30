@@ -7,46 +7,12 @@ from services import customer_service
 
 st.set_page_config(
     page_title="Activities | D1",
-    page_icon="📅",
+    page_icon=":material/history:",
     layout="wide",
 )
 
 init_db()
 
-
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background-color: #0b0e13;
-        color: #e8edf5;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #10151d;
-    }
-
-    .block-container {
-        max-width: 1500px;
-        padding-top: 2rem;
-    }
-
-    .section-label {
-        color: #8492a6;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    '<div class="section-label">D1 / CLIENT MANAGEMENT</div>',
-    unsafe_allow_html=True,
-)
 st.title("Activities")
 st.caption("Record customer interactions and review contact history.")
 

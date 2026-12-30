@@ -134,3 +134,40 @@ class ReportingTests(unittest.TestCase):
         self.check_pages(0, 0, 0, "€0.00", "0.0%")
         self.add("Customer", 70, is_archived=True)
         self.check_pages(0, 0, 0, "€0.00", "0.0%", archived=1)
+
+    def test_dashboard_to_customer_activity_and_followup(self):
+        now = datetime.now()
+        target = self.add("Trial", next_follow_up=now - timedelta(days=2))
+        other = self.add("Trial", next_follow_up=now)
+        self.add("Lost", next_follow_up=now)
+        self.add("Customer", next_follow_up=now, is_archived=True)
+        self.show("1_Dashboard")
+        self.assertEqual(
+            [b.key for b in self.app.button if b.label == "Open profile"],
+            [f"profile_{target}", f"profile_{other}"],
+        )
+        self.app.button(key=f"profile_{target}").click().run()
+        self.assertFalse(self.app.exception)
+        self.assertEqual(self.select("Select customer").value, f"Example Trial (ID: {target})")
+
+        form = self.app.form(f"activity_{target}")
+        form.text_area[0].set_value("Agreed to a second call")
+        form.form_submit_button[0].click().run()
+        self.assertFalse(self.app.exception)
+        history = customer_service.get_interaction_history(target)
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0].activity_type, "Call")
+        self.assertEqual(customer_service.get_customer(target).last_contacted, history[0].created_at)
+        self.assertIsNone(customer_service.get_customer(other).last_contacted)
+
+        planned = (now + timedelta(days=10)).replace(hour=11, minute=30, second=0, microsecond=0)
+        form = self.app.form(f"followup_{target}")
+        form.date_input[0].set_value(planned.date())
+        form.time_input[0].set_value(planned.time())
+        form.form_submit_button[0].click().run()
+        self.assertFalse(self.app.exception)
+        self.assertEqual(customer_service.get_customer(target).next_follow_up, planned)
+        self.assertEqual(customer_service.get_customer(other).next_follow_up, now)
+        self.show("1_Dashboard")
+        self.assertEqual([b.key for b in self.app.button if b.label == "Open profile"],
+                         [f"profile_{other}"])
