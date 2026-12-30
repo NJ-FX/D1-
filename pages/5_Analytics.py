@@ -2,7 +2,6 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from database.connection import init_db
 from services import customer_service
 from services.reporting import ContactSummary, contact_frame
 
@@ -13,7 +12,6 @@ st.set_page_config(
     layout="wide",
 )
 
-init_db()
 
 
 st.markdown(

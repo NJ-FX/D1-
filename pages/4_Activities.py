@@ -1,7 +1,6 @@
 import pandas as pd
 import streamlit as st
 
-from database.connection import init_db
 from services import customer_service
 
 
@@ -11,7 +10,6 @@ st.set_page_config(
     layout="wide",
 )
 
-init_db()
 
 
 st.markdown(

@@ -7,11 +7,10 @@ import zipfile
 import streamlit as st
 from sqlalchemy import delete, select
 
-from database.connection import SessionLocal, init_db
+from database.connection import SessionLocal
 from database.models import Activity, Customer
 
 
-init_db()
 
 
 def model_to_csv(model, records):

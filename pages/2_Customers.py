@@ -4,7 +4,6 @@ import pandas as pd
 
 from datetime import datetime, time
 
-from database.connection import init_db
 from database import repository
 from services import customer_service
 from services.reporting import ContactSummary, STAGES, contact_frame, reporting_stage
@@ -20,7 +19,6 @@ st.set_page_config(
     layout="wide"
 )
 
-init_db()
 
 
 # ============================================================

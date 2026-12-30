@@ -1,4 +1,5 @@
 import streamlit as st
+from database.connection import init_db
 
 
 st.set_page_config(
@@ -93,4 +94,5 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+init_db()
 pg.run()

@@ -1,4 +1,3 @@
-from database.connection import init_db
 from services.customer_service import get_customers
 from services.reporting import ContactSummary, contact_frame
 import plotly.express as px
@@ -124,7 +123,6 @@ st.markdown("""
 # 3. DATA MANAGEMENT
 # ============================================================
 
-init_db()
 
 customers = contact_frame(
     get_customers(), "customer_name", "company", "plan", "date_added"
@@ -268,6 +266,4 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-from database.connection import init_db
 
-init_db()

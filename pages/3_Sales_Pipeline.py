@@ -3,7 +3,6 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from database.connection import init_db
 from services import customer_service
 from services.reporting import (
     FUNNEL_STAGES, STAGES, ContactSummary, contact_frame, reporting_stage,
@@ -20,7 +19,6 @@ st.set_page_config(
     layout="wide"
 )
 
-init_db()
 
 
 # ============================================================

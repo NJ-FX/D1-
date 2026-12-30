@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 
@@ -70,15 +70,24 @@ class Base(DeclarativeBase):
 
 
 def init_db():
+    """Serialize schema creation and legacy import in one transaction."""
     from database import models
+    from database.legacy_csv_import import _import_legacy_csv
 
-    Base.metadata.create_all(bind=engine)
+    with engine.begin() as connection:
+        if connection.dialect.name == "sqlite":
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
+        elif connection.dialect.name == "postgresql":
+            connection.execute(text("SELECT pg_advisory_xact_lock(174001, 1)"))
+        else:
+            raise RuntimeError("Unsupported database dialect for initialization")
 
-    from database.legacy_csv_import import (
-        import_legacy_csv_if_database_empty,
-    )
-
-    import_legacy_csv_if_database_empty()
+        Base.metadata.create_all(bind=connection)
+        with SessionLocal(bind=connection) as db:
+            imported = _import_legacy_csv(db)
+            db.flush()
+            db.commit()
+        return imported
 
 
 def get_db():
